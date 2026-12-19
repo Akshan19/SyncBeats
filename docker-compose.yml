@@ -1,0 +1,105 @@
+# Docker development and production-like local run:
+#   docker compose --profile full up -d --build -> all services in containers
+#   docker compose --profile full down           -> stop containers (keeps data volumes)
+name: harmonyhub
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: harmonyhub-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-harmonyhub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-harmonyhub}
+      POSTGRES_DB: ${POSTGRES_DB:-harmonyhub}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-harmonyhub} -d ${POSTGRES_DB:-harmonyhub}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: harmonyhub-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  recommender:
+    profiles: ["full"]
+    build: ./recommender
+    container_name: harmonyhub-recommender
+    env_file:
+      - path: .env
+        required: false
+      - path: ./backend/.env
+        required: false
+    environment:
+      PYTHON_RECOMMENDER_HOST: 0.0.0.0
+      PYTHON_RECOMMENDER_PORT: 5001
+      REDIS_URL: redis://redis:6379
+    # Internal only: the backend reaches it at http://recommender:5001.
+    expose:
+      - "5001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    container_name: harmonyhub-backend
+    env_file:
+      - path: .env
+        required: false
+      - path: ./backend/.env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-harmonyhub}:${POSTGRES_PASSWORD:-harmonyhub}@postgres:5432/${POSTGRES_DB:-harmonyhub}?schema=public
+      REDIS_URL: redis://redis:6379
+      PYTHON_RECOMMENDER_URL: http://recommender:5001
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      recommender:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["full"]
+    build: ./frontend
+    container_name: harmonyhub-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:

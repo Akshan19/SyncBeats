@@ -1,0 +1,17 @@
+# pack-refs with: peeled fully-peeled sorted 
+8d39d3309f6f673ca6065a224b86bf2b82080f15 refs/remotes/origin/docs
+28da4ac37d28669d661bc1ee57683c2859a26039 refs/remotes/origin/main
+e60f11de169c14392ba82821869951b191c10693 refs/remotes/origin/phase-1/voting-fix
+798a47c2d1e62bcc70868beb30948f121ab4ac27 refs/remotes/origin/phase-2/infra-db
+c2d45f95afa16494498b15f63f2708637252f356 refs/remotes/origin/phase-3/auth
+7d8e6aac867faa7c31a7121e6427e1dad7378675 refs/remotes/origin/phase-4/frontend-redesign
+d5921c3979864c0e886a2679c330955824834078 refs/tags/v0.0.0
+^bd2f60ef7effed8e0da0e90c57f4eafcedf149d7
+9c0c0d792629888ab49924dae1a0e0577968f421 refs/tags/v0.1.0
+^dc18da22a90a150ee3c8d8d3cb0293815ed5c0ad
+7c704d0c36046f0c0cf15586194aa6e7ceefe239 refs/tags/v0.2.0
+^0e323daf7abbaf5837c83a605fe75661504442ce
+0616a863514ca8050d9762e73b36ee3a0b6c22ef refs/tags/v0.3.0
+^8296c8d2f26f284ea4b57ad3f7d2726859314ea1
+f44b1415879930f084f5229d32fefcb13d2da10e refs/tags/v0.4.0
+^28da4ac37d28669d661bc1ee57683c2859a26039
